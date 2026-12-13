@@ -49,8 +49,18 @@ irm https://raw.githubusercontent.com/wjdgh0905-bit/Vibe-Trading/claude/skill-ap
 
 **화면 규칙(Apple 디자인):** 스킬과 함께 `.claude/rules/*.md`도 `~/.claude/rules/`로 복사됩니다
 (같은 이름만 덮어쓰고, 직접 만든 규칙은 지우지 않습니다). 클라우드 세션으로 여는 다른 저장소에는
-그 프로젝트 폴더에서 `~/.claude/apply-apple-to-project.ps1`을 실행해 스킬과 규칙을 저장소 안에
-복사한 뒤 커밋하세요 (클라우드 세션은 컴퓨터의 `~/.claude`를 읽지 못합니다).
+그 프로젝트 폴더에서 아래 명령을 실행해 스킬과 규칙을 저장소 안에 복사한 뒤 **커밋하고 푸시**하세요
+(클라우드 세션은 컴퓨터의 `~/.claude`를 읽지 못하고, 푸시된 저장소만 봅니다).
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.claude\apply-apple-to-project.ps1"
+```
+
+cmd에서는 `$env:USERPROFILE` 대신 `%USERPROFILE%`를 씁니다. `.ps1`을 그냥 실행하면 기본 실행 정책에
+막힙니다. 이미 열려 있는 세션은 규칙을 시작할 때만 읽으므로 새로 시작해야 합니다. 규칙을 나중에 고치면
+이미 적용한 프로젝트마다 이 명령을 다시 실행하고 커밋하세요. 안 그러면 옛 사본이 남아 전역 규칙과
+함께 읽힙니다. 덮어쓰기 전에 커밋하지 않은 변경이 있으면 멈추고, 테스트·업스트림 갱신용 파일은
+복사하지 않습니다.
 
 ---
 

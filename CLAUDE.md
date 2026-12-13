@@ -14,5 +14,6 @@
 ## 다른 프로젝트·세션에 적용하는 방법
 
 - **이 컴퓨터의 모든 프로젝트:** `setup-skills-global.ps1`(동기화 .bat)이 스킬을 `~/.claude/skills`로, 규칙 파일을 `~/.claude/rules/`로 복사한다. 동기화 후 Claude Code를 새로 시작하면 모든 프로젝트에 적용된다.
-- **클라우드 세션으로 여는 다른 저장소:** 클라우드 세션은 컴퓨터의 `~/.claude`를 읽지 못한다. 그 저장소 폴더에서 `~/.claude/apply-apple-to-project.ps1`을 실행해 스킬과 규칙을 저장소 안(`.claude/skills`, `.claude/rules`)에 복사하고 커밋·푸시한다.
-- 규칙 본문은 `.claude/rules/apple-ui.md` 한 곳만 고친다. 동기화와 프로젝트 적용 스크립트가 같은 파일을 복사한다.
+- **클라우드 세션으로 여는 다른 저장소:** 클라우드 세션은 컴퓨터의 `~/.claude`를 읽지 못한다. 그 저장소 폴더에서 `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.claude\apply-apple-to-project.ps1"`(cmd에서는 `%USERPROFILE%`)을 실행해 스킬과 규칙을 저장소 안(`.claude/skills`, `.claude/rules`)에 복사하고 커밋·푸시한다. 그냥 `.ps1`을 실행하면 기본 실행 정책에 막힌다.
+- 규칙 본문은 `.claude/rules/apple-ui.md` 한 곳만 고친다. 동기화는 `~/.claude/rules`를 갱신하지만, 프로젝트에 이미 복사해 둔 사본은 그대로 남는다. 규칙을 고친 뒤에는 동기화를 돌리고, 이미 적용한 프로젝트마다 위 명령을 다시 실행해 커밋·푸시한다. 안 그러면 한 세션에 옛 규칙과 새 규칙이 함께 읽힌다.
+- 규칙 파일은 세션을 시작할 때만 읽힌다. 이미 열려 있는 세션은 새로 시작해야 적용된다.

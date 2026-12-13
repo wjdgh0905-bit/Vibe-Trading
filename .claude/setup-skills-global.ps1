@@ -23,13 +23,23 @@ if ($robocopyExit -ge 8) {
     Write-Host "실패: robocopy (코드 $robocopyExit)"
     exit 1
 }
-# 규칙 파일: 같은 이름만 덮어쓰고 내가 직접 만든 규칙은 건드리지 않는다 (/MIR 아님)
+# 규칙 파일: 같은 이름만 덮어쓰고 내가 직접 만든 규칙은 건드리지 않는다 (/MIR 아님).
+# 실패해도 임시 폴더는 반드시 지우고, 나머지 단계(플러그인 등)는 계속 진행한다.
 $globalRules = Join-Path $env:USERPROFILE ".claude\rules"
-New-Item -ItemType Directory -Force -Path $globalRules | Out-Null
-Copy-Item "$tmp\.claude\rules\*.md" $globalRules -Force
-Copy-Item "$tmp\.claude\apply-apple-to-project.ps1" (Join-Path $env:USERPROFILE ".claude\apply-apple-to-project.ps1") -Force
+$rulesNote = "스킬 + 규칙 $globalRules"
+try {
+    if (Test-Path "$tmp\.claude\rules") {
+        New-Item -ItemType Directory -Force -Path $globalRules | Out-Null
+        Copy-Item "$tmp\.claude\rules\*.md" $globalRules -Force
+    }
+    if (Test-Path "$tmp\.claude\apply-apple-to-project.ps1") {
+        Copy-Item "$tmp\.claude\apply-apple-to-project.ps1" (Join-Path $env:USERPROFILE ".claude\apply-apple-to-project.ps1") -Force
+    }
+} catch {
+    $rulesNote = "스킬만 복사됨 (규칙 복사 실패: $($_.Exception.Message))"
+}
 Remove-Item -Recurse -Force $tmp
-Write-Host "  ok (스킬 + 규칙 $globalRules)"
+Write-Host "  ok ($rulesNote)"
 
 Write-Host "==> 3/3 플러그인 11개 전역 동기화"
 $marketplaces = @(
@@ -170,6 +180,8 @@ if (Get-Command python -ErrorAction SilentlyContinue) {
 Write-Host ""
 Write-Host "완료. 열려 있는 Claude Code 세션은 재시작해야 반영됩니다."
 Write-Host "새로 설치한 도구(yt-dlp/ffmpeg)는 PowerShell을 새로 열어야 PATH에 잡힙니다."
-Write-Host "화면 규칙(apple-ui.md)은 ~/.claude/rules 에 복사됐습니다. 다른 저장소에도 넣으려면 그 프로젝트 폴더에서 ~/.claude/apply-apple-to-project.ps1 을 실행하세요."
+Write-Host "화면 규칙(apple-ui.md)은 ~/.claude/rules 에 복사됐습니다. 클라우드 세션으로 여는 다른 저장소에도 넣으려면, 그 프로젝트 폴더에서 아래 명령을 실행하세요:"
+Write-Host '  PowerShell: powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.claude\apply-apple-to-project.ps1"'
+Write-Host '  cmd       : powershell -NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\.claude\apply-apple-to-project.ps1"'
 Write-Host "다시 동기화하고 싶으면 이 스크립트를 그냥 다시 실행하면 됩니다."
 Write-Host "이제 이 컴퓨터의 모든 프로젝트에서 스킬·플러그인·고급기능이 동일하게 적용됩니다."

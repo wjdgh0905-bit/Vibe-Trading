@@ -18,12 +18,18 @@ Write-Host "==> 2/3 전역 스킬 폴더 미러링 ($globalSkills)"
 New-Item -ItemType Directory -Force -Path $globalSkills | Out-Null
 robocopy "$tmp\.claude\skills" $globalSkills /MIR /NFL /NDL /NJH /NJS | Out-Null
 $robocopyExit = $LASTEXITCODE
-Remove-Item -Recurse -Force $tmp
 if ($robocopyExit -ge 8) {
+    Remove-Item -Recurse -Force $tmp
     Write-Host "실패: robocopy (코드 $robocopyExit)"
     exit 1
 }
-Write-Host "  ok"
+# 규칙 파일: 같은 이름만 덮어쓰고 내가 직접 만든 규칙은 건드리지 않는다 (/MIR 아님)
+$globalRules = Join-Path $env:USERPROFILE ".claude\rules"
+New-Item -ItemType Directory -Force -Path $globalRules | Out-Null
+Copy-Item "$tmp\.claude\rules\*.md" $globalRules -Force
+Copy-Item "$tmp\.claude\apply-apple-to-project.ps1" (Join-Path $env:USERPROFILE ".claude\apply-apple-to-project.ps1") -Force
+Remove-Item -Recurse -Force $tmp
+Write-Host "  ok (스킬 + 규칙 $globalRules)"
 
 Write-Host "==> 3/3 플러그인 11개 전역 동기화"
 $marketplaces = @(
@@ -164,5 +170,6 @@ if (Get-Command python -ErrorAction SilentlyContinue) {
 Write-Host ""
 Write-Host "완료. 열려 있는 Claude Code 세션은 재시작해야 반영됩니다."
 Write-Host "새로 설치한 도구(yt-dlp/ffmpeg)는 PowerShell을 새로 열어야 PATH에 잡힙니다."
+Write-Host "화면 규칙(apple-ui.md)은 ~/.claude/rules 에 복사됐습니다. 다른 저장소에도 넣으려면 그 프로젝트 폴더에서 ~/.claude/apply-apple-to-project.ps1 을 실행하세요."
 Write-Host "다시 동기화하고 싶으면 이 스크립트를 그냥 다시 실행하면 됩니다."
 Write-Host "이제 이 컴퓨터의 모든 프로젝트에서 스킬·플러그인·고급기능이 동일하게 적용됩니다."

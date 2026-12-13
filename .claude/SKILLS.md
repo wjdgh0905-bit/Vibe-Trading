@@ -47,6 +47,11 @@ irm https://raw.githubusercontent.com/wjdgh0905-bit/Vibe-Trading/claude/skill-ap
 다시 확인합니다. 클라우드 세션(이 저장소를 여는 다른 Claude Code 세션)에는
 영향 없고, 오직 이 스크립트를 실행한 **그 컴퓨터**에만 적용됩니다.
 
+**화면 규칙(Apple 디자인):** 스킬과 함께 `.claude/rules/*.md`도 `~/.claude/rules/`로 복사됩니다
+(같은 이름만 덮어쓰고, 직접 만든 규칙은 지우지 않습니다). 클라우드 세션으로 여는 다른 저장소에는
+그 프로젝트 폴더에서 `~/.claude/apply-apple-to-project.ps1`을 실행해 스킬과 규칙을 저장소 안에
+복사한 뒤 커밋하세요 (클라우드 세션은 컴퓨터의 `~/.claude`를 읽지 못합니다).
+
 ---
 
 ## 1. 플러그인 (`.claude/settings.json`, project scope)

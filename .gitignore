@@ -24,6 +24,8 @@ agent/.env
 !.claude/SKILLS.md
 !.claude/setup-skills.sh
 !.claude/setup-skills-global.ps1
+!.claude/apply-apple-to-project.ps1
+!.claude/rules/
 !.claude/skills/
 CLAUDE.md
 !/CLAUDE.md
